@@ -170,10 +170,11 @@ function draw(){
   $('tp').innerHTML='<tr>'+H.map(x=>`<th data-k="${x[0]}">${x[1]}${sortK==x[0]?(sortD<0?' ▼':' ▲'):''}</th>`).join('')+'</tr>'+PL.map(p=>'<tr>'+H.map(x=>`<td${x[0]=='h'&&p.h<CONFIG.MIN_HOURS?' class="low"':''}>${esc(p[x[0]])}</td>`).join('')+'</tr>').join('');
   $('tp').querySelectorAll('th').forEach(t=>t.onclick=()=>{const k=t.dataset.k;sortD=sortK==k?-sortD:-1;sortK=k;draw()});
   const TL=ROSTER.filter(m=>!nm||nm==m[1]).map(m=>{const L=R.filter(r=>r.nm==m[1]);
-    const z=TR.reduce((s,t)=>s+((t.names.includes(m[1])&&(!a||a<=t.date)&&(!b||b>=t.date))?t.hours:0),0);
+    const z=TR.reduce((s,t)=>s+((t.names.includes(m[1])&&(!a||a<=t.month+'-31')&&(!b||b>=t.month+'-01'))?t.hours:0),0);
     return{nm:m[1],x:L.filter(r=>r.ct=='協勤').reduce((s,r)=>s+r.h,0),g:L.filter(r=>r.ct.includes('公差')).reduce((s,r)=>s+r.h,0),z}});
   TLG=TL;
-  $('tn').textContent=TR.length?TR.map(t=>`${t.date.slice(5).replace('-','/')} 常訓 ${t.names.length} 人參加，每人 ${t.hours} 小時（統計區間含該日才計入）`).join('；'):'無常訓資料';
+  const TM=TR.filter(t=>(!a||a<=t.month+'-31')&&(!b||b>=t.month+'-01'));
+  $('tn').textContent=TM.length?TM.map(t=>`${+t.month.slice(5)}月 ${t.names.length} 人參加，每人 ${t.hours} 小時`).join('；')+'（統計區間涵蓋該月就計入）':'統計區間內無常訓資料';
   const T=k=>TL.reduce((s,t)=>s+t[k],0);
   $('th').innerHTML='<tr><th class="l">姓名</th><th>協勤</th><th>常訓</th><th>公差</th></tr>'+TL.map(t=>`<tr><td>${esc(t.nm)}</td><td>${t.x}</td><td>${t.z}</td><td>${t.g}</td></tr>`).join('')+`<tr><td><b>合計</b></td><td><b>${T('x')}</b></td><td><b>${T('z')}</b></td><td><b>${T('g')}</b></td></tr>`;
   const RL=[...R].sort((x,y)=>y.d.localeCompare(x.d)||x.s.localeCompare(y.s));
